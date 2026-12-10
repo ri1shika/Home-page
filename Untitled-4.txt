@@ -1,0 +1,55 @@
+// 1. Mobile menu: show or hide the links when the Menu button is pressed
+const menuBtn = document.getElementById('menuBtn');
+const navLinks = document.getElementById('navLinks');
+
+menuBtn.addEventListener('click', () => {
+  const isOpen = navLinks.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', isOpen);
+});
+// Close the menu after choosing a link
+navLinks.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  });
+});
+
+// 2. Highlight the menu link of the section you are viewing
+const sections = document.querySelectorAll('main section[id]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.querySelectorAll('a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
+sections.forEach(section => observer.observe(section));
+
+// 3. DEMO contact form: checks the fields only. Nothing is sent or saved.
+const form = document.getElementById('contactForm');
+const statusBox = document.getElementById('formStatus');
+
+form.addEventListener('submit', event => {
+  event.preventDefault(); // stops the page from reloading
+  const name = form.name.value.trim();
+  const email = form.email.value.trim();
+  const message = form.message.value.trim();
+  statusBox.className = 'status';
+
+  if (!name || !email || !message) {
+    statusBox.textContent = 'Please fill in your name, email and message.';
+    statusBox.classList.add('error');
+  } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+    statusBox.textContent = 'Please enter a valid email address.';
+    statusBox.classList.add('error');
+  } else {
+    statusBox.textContent = 'Demo only: your message was not sent or saved.';
+    statusBox.classList.add('ok');
+    form.reset();
+  }
+});
+
+// 4. Footer year
+document.getElementById('year').textContent = new Date().getFullYear();
